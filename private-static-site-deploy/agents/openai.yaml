@@ -1,0 +1,4 @@
+interface:
+  display_name: "Private Static Site Deploy"
+  short_description: "Deploy private static sites on Cloudflare Workers with Zero Trust Access"
+  default_prompt: "Use $private-static-site-deploy to configure and deploy this static site privately on Cloudflare Workers Static Assets with Zero Trust Access, custom domain routing, and path-filtered automatic deployment."

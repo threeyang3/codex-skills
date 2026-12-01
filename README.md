@@ -1,6 +1,6 @@
 # 个人 Codex Skills
 
-维护十二个面向不同工作流的 Codex skill，包含指令、参考资料、模板及验证脚本。
+维护十三个面向不同工作流的 Codex skill，包含指令、参考资料、模板及验证脚本。
 
 | Skill | 适用任务 | 不应仅因以下需求而启动 |
 | --- | --- | --- |
@@ -16,6 +16,7 @@
 | [manga-organize](manga-organize/SKILL.md) | 整理指定漫画文件，制作 CBZ、标注书目与章节并验收，可按要求归档百度网盘 | 只需管理漫笺中的现有条目 |
 | [manjian-library](manjian-library/SKILL.md) | 查找和整理漫笺书库，或从百度网盘登记漫画 | 只需转换、打包或标注漫画文件 |
 | [mediabase-maintenance](mediabase-maintenance/SKILL.md) | 维护 Obsidian MediaBase 文娱库与 Media Core 插件，核对归档、迁移和界面 | 其他 Obsidian 库或无关插件 |
+| [private-static-site-deploy](private-static-site-deploy/SKILL.md) | 使用 GitHub 私有仓库、Cloudflare Workers Static Assets、Zero Trust Access（Google/OTP）、自定义域名与按需自动构建部署私有静态网站 | 纯公开展示站、无鉴权需求的网站，或复杂全栈动态后端 |
 
 ## 推荐的产品开发链路
 
@@ -88,10 +89,13 @@
 │   └── scripts/
 ├── manjian-library/
 │   └── SKILL.md
-└── mediabase-maintenance/
+├── mediabase-maintenance/
+│   ├── SKILL.md
+│   ├── agents/openai.yaml
+│   └── references/
+└── private-static-site-deploy/
     ├── SKILL.md
-    ├── agents/openai.yaml
-    └── references/
+    └── agents/openai.yaml
 ```
 
 ## 用 CC Switch 安装和更新
