@@ -12,7 +12,10 @@ description: Configure and deploy private static websites using GitHub private r
 - **适用于**：个人学习笔记、科研实验记录、内部知识库、带隐私数据的静态站点部署或私有化改造；为已有站点绑定自定义域名、接入 Cloudflare Access 登录验证、配置防高频触发的自动部署。
 - **不适用于**：纯公开展示站（直接用 GitHub Pages 即可）、需要服务端数据库/复杂后端的动态应用、或在无用户授权情况下修改生产 DNS / 删除现有公开站点。
 
-## 核心安全原则（零暴露顺序）
+## 核心安全原则（零暴露顺序）与 API 优先执行
+
+- **API 优先，尽量免去用户手动点控制台**：只要当前会话具备 Cloudflare MCP（`cloudflare_cloudflare` 的 `execute` 工具）或已登录 `cf` / `wrangler` CLI，Agent 应**直接通过 API 完成所有 Cloudflare 操作**（Access 应用与白名单、Worker 静态资源部署、自定义域名绑定、关闭 `workers.dev`、以及 Git 构建触发器配置），**不得让用户重复进控制台手动填写**。
+- **仅在首次账号基建缺失时引导用户点控制台**：只有当账号尚未开通 Zero Trust、未配置第三方 OAuth（需输入 Client Secret）、域名尚未迁入 Cloudflare（需在注册商改 NS）、或 GitHub App 尚未授权时，才由用户执行一次性控制台操作。
 
 部署或切换域名时必须严格遵守以下顺序，确保隐私数据 **0 秒公网裸奔**：
 
@@ -96,18 +99,22 @@ description: Configure and deploy private static websites using GitHub private r
 
 ### 4. 配置按需自动部署（避免高频提交浪费构建额度）
 
-**方案 A：Cloudflare Workers Builds 直接联动 GitHub（推荐，免维护 Token）**
-1. 在 Cloudflare 控制台打开 **Workers & Pages → `<worker-name>` → Settings → Build → Connect**，授权一次 GitHub App 并选择目标私有仓库。
-2. 关键配置项（**易踩坑处**）：
-   - **生产分支**：`main`
-   - **构建命令**：纯静态站点留空（有构建步骤则填如 `node build.mjs`）
-   - **部署命令**：`npx wrangler deploy`
-   - **根目录 / 路径（Root directory）**：填 `/`（**不要**在这里填通配符！）
-   - **启用预览构建（Preview builds）**：**取消勾选**（私有站无需公开预览且省额度）
-3. 连接完成后，在 **构建监视路径（Build watch paths）→ 包括路径（Include paths）**：
-   - **删掉默认的 `*`**（否则会匹配全部文件导致过滤失效）
-   - 仅保留 **`dist/**`** 和 **`wrangler.jsonc`**（按项目实际输出目录调整）
-4. 如仓库此前存在 GitHub Actions 部署文件，**删除旧 workflow**，避免同一推送触发双重部署。
+**方案 A：Cloudflare Workers Builds 直接联动 GitHub（推荐，优先由 Agent 通过 API 全自动完成）**
+
+1. **优先 API 自动配置**（前提：账号下已通过 Cloudflare GitHub App 授权目标仓库，且已有可用的 build token）：
+   - 查询现有构建令牌：`GET /accounts/{account_id}/builds/tokens`（复用已有 `build_token_uuid`，无需重建）。
+   - 绑定仓库连接：`PUT /accounts/{account_id}/builds/repos/connections`（连接对应 GitHub 私有仓库）。
+   - 创建按需构建触发器：`POST /accounts/{account_id}/builds/triggers`，关键参数：
+     - `branch_includes`: `["main"]`
+     - `path_includes`: `["dist/**", "wrangler.jsonc"]`（**切勿包含 `*`**，否则过滤失效）
+     - `root_directory`: `"/"`
+     - `build_command`: `""`（纯静态站点留空；有构建脚本则填如 `node build.mjs`）
+     - `deploy_command`: `"npx wrangler deploy"`
+     - 关闭预览构建（私有站无需公开预览且省额度）
+2. **仅在首次授权 GitHub App 时由用户在控制台操作**：
+   - 进入 **Workers & Pages → `<worker-name>` → Settings → Build → Connect** 完成一次 GitHub App 授权（建议授权范围选 All repositories，后续新仓库即可 100% 走上方 API 自动绑定，无需再进控制台）。
+   - 若在控制台手动填写，注意 **「根目录/路径」填 `/`**（不要填通配符），取消勾选 **「启用预览构建」**，并在 **「构建监视路径 → 包括路径」** 删掉 `*`、只保留 `dist/**` 与 `wrangler.jsonc`。
+3. 如仓库此前存在 GitHub Actions 部署文件，**删除旧 workflow**，避免同一推送触发双重部署。
 
 **方案 B：GitHub Actions 部署（备选，适合需完全手动点击触发的场景）**
 - 使用 `cloudflare/wrangler-action@v3`，**务必显式指定 `wranglerVersion: "4"`**（默认旧版 3.90.0 不支持纯静态 `wrangler.jsonc` 无 `main` 入口）。
