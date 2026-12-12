@@ -1,9 +1,10 @@
 # 个人 Codex Skills
 
-仓库维护 22 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
+仓库维护 23 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
 
 | 技能 | 调用 | 适用范围 |
 | --- | --- | --- |
+| [skill-manager](skill-manager/SKILL.md) | 按需 | 管理技能来源、排查冲突、选择性合并更新，复核模型升级后仍需保留的限制 |
 | [product-discovery-interview](product-discovery-interview/SKILL.md) | 手动 | 需求访谈，明确会影响首版范围的选择 |
 | [agent-goal-brief](agent-goal-brief/SKILL.md) | 手动 | 给独立执行者写任务书，注明目标、真实限制与验收依据 |
 | [project-closeout](project-closeout/SKILL.md) | 手动 | 按指定范围检查交接、发布状态或工程资料 |
@@ -55,6 +56,12 @@ python3 tools/prepare_runtime.py /path/to/upstream/archify /path/to/staging
 ```
 
 夸克封装只接受核验过的构建。用 `node quark-drive-local/scripts/drive.cjs --check` 离线核对，厂商升级后需复核。封装拒绝传递会话参数，无法保证厂商零遥测。
+
+## 技能管理
+
+可直接说「用 `$skill-manager` 复查哪些流程可以放宽，先给建议」或「检查第三方技能更新，保留个人改动」。管理技能会区分现状检查与实际变更。模型或工具升级后，优先通过真实任务核对效果，保留必要的授权、隐私和验证条件。
+
+[维护说明](skill-manager/references/maintenance.md) 介绍本机维护目录和现有检查工具。可选的 `~/.local/share/codex-skill-tools/skill-manager/workspace.txt` 只存一行维护目录的绝对路径，方便在其他项目定位本机工作副本。未设置时仍可做技能审查和改写。
 
 ## 用 CC Switch 安装和更新
 
