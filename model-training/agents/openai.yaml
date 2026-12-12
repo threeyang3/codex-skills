@@ -1,5 +1,4 @@
 interface:
   display_name: "Model Training"
-  short_description: "Train on HPC with official defaults and auto-recovery"
-  default_prompt: "Use $model-training to train this model with official defaults and durable automatic recovery."
-
+  short_description: "Run reproducible training and verify checkpoint recovery"
+  default_prompt: "Use $model-training to prepare this project’s training run in its configured environment and verify checkpoint recovery."

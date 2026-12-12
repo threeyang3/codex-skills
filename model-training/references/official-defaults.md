@@ -1,53 +1,19 @@
-# Official Baseline and Closed-World Deviations
+# Reproducing official training defaults
 
-## Source order
+Use this reference when the user requests the official recipe or upstream reproduction. For a project-defined experiment, use its own baseline and track intentional differences.
 
-Use the first applicable source below for the exact model, training method, dataset recipe, and installed software version:
+## Identify the baseline
 
-1. An official upstream training config or official example command.
-2. The official documentation for that exact release.
-3. A checked-in project config that explicitly and verifiably mirrors the upstream default.
+Match the exact model variant, training method, dataset recipe and software release. Prefer an upstream config or example command, then release-specific documentation, then a checked-in project config that verifiably mirrors that version. Record the file or URL and revision with the run.
 
-If no authoritative default can be identified, ask the user. Do not construct a plausible recipe from memory, a third-party tutorial, or a different model variant.
+If the requested official baseline cannot be identified, explain the missing evidence and resolve the ambiguity before claiming or launching a reproduction. Continue independent setup and checks. Do not guess settings from a different model or a third-party tutorial.
 
-Record the source URL or repository path, release or commit, retrieval date, and the final resolved configuration. Preserve the official training entrypoint and all configuration artifacts needed to resolve its behavior.
+## Compare effective settings
 
-## Closed-world baseline
+Resolve inherited defaults, preprocessing, data selection, optimization, objectives and framework behavior. Preserve upstream defaults when flags are omitted. Keep the official entrypoint and source configuration available for comparison.
 
-The complete official recipe is frozen as a unit, including every explicit value, inherited default, preprocessing step, training objective, and framework behavior that affects the run. A setting does not become editable merely because it is implicit, absent from a command line, or not mentioned in this reference.
+- Record each explicit user override, its source and effect. Label a modified experiment accurately if it changes the comparison.
+- Minimize necessary environment or interface changes, such as paths, cache locations, launcher wiring, host memory or dataset field names. Check that the adaptation preserves training semantics.
+- A different loss, head, label set, effective batch, tokenizer, resolution, sequence length or sample distribution can change the experiment. Do not silently retune to fit resource limits. Use documented equivalent execution options or obtain direction when the trade-off is unresolved.
 
-Do not substitute personal conventions, remembered best practices, values from another model or dataset, or settings chosen for convenience. Do not reinterpret an official omission as permission to invent a value; preserve the upstream program's own default behavior.
-
-Only two classes of differences are permitted:
-
-1. A choice explicitly requested by the user.
-2. The smallest change proven necessary for the actual environment or dataset interface.
-
-Everything else is forbidden. If the necessity, provenance, or semantic effect of a difference is uncertain, enter `WAITING_USER` rather than making the change.
-
-## Required adaptations
-
-Make only the smallest change that is necessary and traceable. Keep adaptations in a thin launch or data-interface layer when possible so the official recipe remains intact and auditable.
-
-Environment adaptations may include paths, caches, output directories, launcher topology, permitted node placement, CPU workers, host-memory requests, and container or dependency wiring. These must not alter training semantics.
-
-Dataset adaptations may include file paths, column or feature mappings, split names, label mappings, and the official processor/tokenizer required by the model. A changed number of classes, head shape, tokenizer vocabulary, resolution, sequence length, sampling distribution, or loss is semantic: explain it and obtain direction unless the user's request already makes that change necessary and unambiguous.
-
-Resource pressure is not general permission to tune. Use only an official, documented execution mode for the exact recipe when it preserves the intended semantics. If resolving the pressure requires changing the recipe, stop in `WAITING_USER` unless the user has already authorized that specific adaptation.
-
-## Mandatory difference gate
-
-Before training, compare the fully resolved effective configuration and preprocessing pipeline against the official baseline. Maintain an allowlist containing only explicit user choices and proven required adaptations. Every observed difference must match one allowlist entry and carry its source, necessity, and semantic impact.
-
-Launch only when the unexplained-difference set is empty. This is a fail-closed gate: inability to inspect or resolve a setting is a reason to pause, not a reason to assume equivalence.
-
-## Reproducibility record
-
-Persist with every run:
-
-- the untouched official source, the fully resolved effective configuration, and their machine-readable difference;
-- the exact command, dependency versions, environment identity, and Git commit;
-- dataset version or manifest and preprocessing identity;
-- requested resources, effective global batch, seed, and output directory;
-- the complete allowlist of user overrides and required adaptations, with evidence and reason;
-- confirmation that no unexplained difference remained at submission time.
+Before a formal reproduction, compare the resolved settings and preprocessing against the baseline. Resolve unexplained differences before launch. Save the original configuration, effective configuration, differences and reasons alongside the command, environment, code revision, dataset version, resource request, effective batch, seed and output location.

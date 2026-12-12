@@ -1,4 +1,6 @@
 interface:
   display_name: "Product Documentation"
-  short_description: "Plan and validate polished product-facing documentation"
-  default_prompt: "Use $product-documentation to structure this product documentation, plan examples and screenshots, and verify it against the current product."
+  short_description: "Write verified user guides and prepare real product screenshots"
+  default_prompt: "Use $product-documentation to write a quick start for this version and add screenshots where useful."
+policy:
+  allow_implicit_invocation: true

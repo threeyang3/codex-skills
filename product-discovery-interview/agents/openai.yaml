@@ -1,4 +1,6 @@
 interface:
   display_name: "Product Discovery Interview"
-  short_description: "Clarify incomplete product ideas before implementation"
-  default_prompt: "Use $product-discovery-interview to clarify this product idea, surface missing decisions, and define a development-ready scope before coding."
+  short_description: "Clarify key decisions and define a testable first version"
+  default_prompt: "Use $product-discovery-interview to clarify the decisions that matter for the first version of this idea."
+policy:
+  allow_implicit_invocation: false

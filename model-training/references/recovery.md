@@ -1,57 +1,25 @@
-> Implementation note (2026-10-29): The CLI currently performs manual, checkpoint-explicit resume only. The autonomous supervisor described below is a required **future capability**, not currently implemented. Do not claim it is deployed.\n\n# Automatic Training Recovery
+# Checkpoint recovery
 
-## Required design before launch
+## Determine the available recovery level
 
-A formal run must have all of the following:
+Inspect the selected environment and the current project's launcher, scheduler and supervision capabilities. Check existing evidence for the actual version and run configuration. Do not infer support or its absence from an old CLI snapshot.
 
-- a durable checkpoint directory outside ephemeral job-local storage;
-- periodic full-state checkpoints at a cadence derived from the official recipe, not an invented tuning choice;
-- a resume command tested during validation;
-- Slurm requeue or equivalent handling for preemption and node failure;
-- durable remote supervision that observes terminal job state and resubmits when Slurm cannot requeue it;
-- enough recorded task metadata to reproduce the same allocation and command.
+- **Checkpoint saved.** Confirm a complete readable file in durable storage. This alone establishes neither resumability nor restart capability.
+- **Verified resume.** Validate an explicit resume command on a small test or equivalent recent evidence. Document who or what must invoke it.
+- **Verified unattended recovery.** Confirm durable supervision or an equivalent restart mechanism that survives the client, re-launches the same stage, selects a valid checkpoint and continues without interaction. Verify this end to end in an isolated test or use equivalent evidence. Scheduler requeue by itself may only restart the script.
 
-Checkpoint existence alone is not automatic recovery. The job must be able to relaunch without an interactive Codex or Claude session and select the newest valid checkpoint.
+If unattended recovery is required but unverified, continue independent validation and explain what is missing. Resolve whether supervised manual resume is acceptable before starting a run that requires unattended recovery. For ordinary runs, use the supported mechanism and disclose its limits.
 
-## Failure decisions
+## Validate continuity
 
-### Preemption, eviction, node failure, or scheduler interruption
+Match the task, stage, dataset, code revision, configuration and output lineage. Preserve the original files. Prefer the newest complete, readable checkpoint. Verify model weights, optimizer, scheduler, scaler, global step, random state and data or sampler progress where supported. Check that the first resumed step continues the recorded run and does not overwrite prior artifacts.
 
-Requeue or resubmit automatically on an allowed node. Resume the same task from the newest valid checkpoint. Do not count ordinary preemptions as permission to lower priority, change the recipe, or restart from zero.
+If only weights are available, describe the result as a warm start. If exact recovery is impossible, ambiguous or corrupt, preserve the evidence and identify the state at risk before seeking a restart decision. Never silently restart from step zero.
 
-### Training restricted to one server or requested node unavailable
+## Recover within scope and budget
 
-Keep the task queued for the permitted server and retry with bounded backoff. Changing Slurm placement is allowed only within the server policy. Do not redirect data or work to an unapproved machine.
-
-### Requested host memory exceeded
-
-Confirm host-memory OOM from scheduler evidence, then increase only the Slurm host-memory request within the node's available capacity and resume automatically. Keep the training command and recipe unchanged. If the workload exceeds physical capacity, diagnose the source; do not silently alter data or model semantics.
-
-### GPU out of memory
-
-Treat this separately from host memory. Automatically use only an official, documented execution mode for the exact recipe when it preserves the intended semantics, and record it as an environment adaptation. If recovery would alter the official training or preprocessing recipe, enter `WAITING_USER`; resource pressure is not permission to tune parameters.
-
-### Transient storage, network, or distributed communication failure
-
-Retry the same stage from the newest valid checkpoint with bounded backoff. Verify storage health and checkpoint integrity before resubmission. Do not delete a questionable checkpoint until a valid earlier checkpoint is confirmed.
-
-### Suspected training error
-
-Loss divergence, persistent NaN/Inf, invalid labels, data leakage, incompatible shapes, corrupt inputs, wrong objective, or a materially unexpected metric trend is not an infrastructure retry. Stop further spending, preserve evidence, and enter `WAITING_USER` with the smallest concrete decision required.
-
-## Resume validation
-
-Before resubmission, validate that the selected checkpoint belongs to the same task, dataset, code commit, model configuration, and output lineage. Prefer the newest checkpoint that is complete and readable.
-
-Verify restoration of model weights and, when supported, optimizer, scheduler, scaler, global step, random state, and sampler/data-loader progress. Confirm that the first resumed log continues from the recorded step and does not overwrite earlier artifacts.
-
-If the framework saves weights only, state that exact continuation is impossible. Do not call a warm start or step-zero restart a resume.
-
-## Recovery loop and stop conditions
-
-- Keep one task ID and append recovery events to its history.
-- Requeue/resubmit transient infrastructure failures automatically. Use bounded backoff to avoid a tight retry loop.
-- Make at most two automatic corrective configuration changes for the same failure signature. Pure requeues with no recipe change do not consume this budget.
-- After a correction, run the smallest validation that proves checkpoint continuation before spending on the full allocation.
-- Stop automatically only for an explicit user stop, a suspected training error, an invalid or ambiguous checkpoint, a recovery that would change semantics or cross an approval gate, or repeated identical failures with no new safe corrective action. Use `WAITING_USER` and preserve all evidence.
-- Never raise QOS, add GPUs, cancel another normal job, overwrite outputs, or restart from zero as an automatic recovery action.
+- Track one logical task and append recovery events. Verify no competing job or existing supervisor is already resuming it. Respect user stops, host restrictions, scheduler rules and cost limits.
+- For transient preemption, host or storage failure, check service health and checkpoint integrity, then use bounded backoff on approved resources. Requeue or resume only within the existing authorization. Stop repeated identical failures with no new corrective action.
+- Confirm host-memory exhaustion from scheduler evidence. Adjust host memory only within approved resource limits. For GPU memory pressure, preserve the intended training semantics. An official reproduction requires a documented equivalent execution mode.
+- On divergence, persistent NaNs, invalid data, suspected leakage or objective errors, stop further spending and diagnose before retrying. Do not raise priority, add GPUs, cancel another job, overwrite outputs or start a new experiment as an automatic recovery action.
+- After a correction, validate continuation with the smallest useful check. Respect stricter project or user limits and cap automatic configuration corrections at two per failure signature. Report the observed state and any decision needed.

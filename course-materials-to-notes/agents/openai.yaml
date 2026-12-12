@@ -1,4 +1,4 @@
 interface:
   display_name: "课程资料与学习笔记"
-  short_description: "构建或审校课程资料库与分讲学习笔记"
-  default_prompt: "使用 $course-materials-to-notes 处理这门课程的资料。先判断是学习笔记、原文重建、资料归档还是既有内容审校，再按对应流程执行；普通概念问答和独立作业请直接处理或使用适合的工作流。"
+  short_description: "整理多讲课程资料和学习笔记，核对原始出处、讲次覆盖与公式"
+  default_prompt: "使用 $course-materials-to-notes 对照原始讲义审校这套笔记，只修订有问题的部分并核对出处。"

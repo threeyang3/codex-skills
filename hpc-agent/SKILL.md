@@ -1,16 +1,18 @@
 ---
 name: hpc-agent
-description: Route model, VLA/VLM/LLM, robotics, training, GPU inference, evaluation, benchmark, and remote model-project work through the shared h100-15 HPC Agent. Use when work needs the remote GPU cluster or continues an HPC task; do not use when the user explicitly requests local execution.
+description: Submit, track, or recover jobs on the shared h100-15 cluster through its HPC Agent and Slurm. Use when the user, project configuration or existing job identifies this cluster. Skip other hosts, local runs, model discussions and code-only tasks.
 ---
 
 # HPC Agent
 
-- Treat the user's current instruction as authoritative, then project configuration, then these defaults.
-- Default model/HPC work to `h100-15`. At the start, run `ssh h100-15 '~/hpc-agent/bin/hpc-agent recovery-check'` and briefly report anything needing attention.
-- Use `~/hpc-agent/bin/hpc-agent` for task state and Slurm actions. Never run a GPU workload outside Slurm.
-- Before submission, inspect the project and existing task state, protect uncommitted work, and let `hpc-agent submit` perform the final locked duplicate check. Show its execution summary, then proceed without another confirmation for an ordinary task.
-- Ask immediately before high-cost or high-risk changes: very large/long allocations, `>=24` GPUs, higher Slurm priority, interrupting a valid normal-priority job, destructive output changes, reruns, or changes to experimental meaning. “Urgent” does not authorize higher QOS.
-- Use medium priority unless the user explicitly says the task is not urgent; only then use low priority. Never select high priority without explicit approval.
-- Keep smoke and formal training in one allocation with `--smoke-command` plus `--command` when they are one workflow. Do CPU preflight before submission.
-- Register every long task. Use `run-detached` for non-GPU long work and keep predetermined stages remote so they survive local Agent shutdown.
-- Do not silently change batch size, learning rate, model/loss, resolution, data filtering, LoRA rank, metrics, or training strategy. Do not push Git changes unless asked.
+## Select the target before connecting
+
+Use this workflow only for the shared `h100-15` cluster. Resolve the destination from the current request, project configuration or existing job record, in that order. A robotics, GPU, inference or training task alone does not select a host. If the target is unclear, continue local inspection and resolve any material ambiguity before remote work. Planning alone needs no SSH.
+
+## Operate the selected job
+
+- For live cluster work, check the existing job and run `ssh h100-15 '~/hpc-agent/bin/hpc-agent recovery-check'` once per relevant session. Report actionable findings for the requested scope. Leave unrelated jobs untouched.
+- Use `~/hpc-agent/bin/hpc-agent` for task state and Slurm actions. Run all GPU workloads through Slurm. Register long tasks, use `run-detached` for durable non-GPU work and keep predetermined stages remote.
+- Before submission, inspect project changes and task state, protect uncommitted work, run CPU preflight and let `hpc-agent submit` perform its locked duplicate check. If smoke and formal runs belong together, use `--smoke-command` and `--command` in one allocation. Summarize the plan and proceed with an authorized ordinary submission without repeated confirmation.
+- Use medium priority by default and low priority for explicitly non-urgent work. Require explicit approval for high priority, increased QOS, very large or long allocations, 24 or more GPUs, interrupting a normal job, destructive changes, reruns or changes to experiment meaning. Urgency alone cannot raise QOS.
+- Preserve the requested model, loss, batch size, learning rate, resolution, data filters, LoRA rank, metrics and training strategy. Do not push Git changes unless requested. Report the task ID, observed status, output location and any unresolved issues.

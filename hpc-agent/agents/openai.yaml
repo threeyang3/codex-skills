@@ -1,4 +1,4 @@
 interface:
   display_name: "HPC Agent"
-  short_description: "Route and track model workloads on h100-15 safely"
-  default_prompt: "Use $hpc-agent to run and track this model task on h100-15."
+  short_description: "Submit and track h100-15 jobs through Slurm"
+  default_prompt: "Use $hpc-agent to check the existing h100-15 job and report its progress and any recovery needs."

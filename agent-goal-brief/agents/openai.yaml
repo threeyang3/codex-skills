@@ -1,4 +1,6 @@
 interface:
   display_name: "Agent Goal Brief"
-  short_description: "Turn a clear objective into a safe autonomous execution brief"
-  default_prompt: "Use $agent-goal-brief to convert this defined objective into a concise autonomous-agent brief with verified baselines, write boundaries, anti-cheating acceptance criteria, stop conditions, and handoff rules."
+  short_description: "Write a scoped task brief with testable outcomes"
+  default_prompt: "Use $agent-goal-brief to write a concise handoff with the goal, scope, and evidence of success."
+policy:
+  allow_implicit_invocation: false
