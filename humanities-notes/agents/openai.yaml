@@ -1,0 +1,4 @@
+interface:
+  display_name: "人文社科课堂笔记整理"
+  short_description: "整理 Obsidian 人文社科随记，保留你的思考，补全课堂论证并突出重点"
+  default_prompt: "用 $humanities-notes 整理这讲的 Obsidian 原笔记，结合本讲材料补漏，保留我的原话和疑问，突出重点，少作引申。"

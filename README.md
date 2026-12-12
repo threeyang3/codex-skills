@@ -1,6 +1,6 @@
 # 个人 Codex Skills
 
-仓库维护 23 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
+仓库维护 24 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
 
 | 技能 | 调用 | 适用范围 |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | [hv-analysis](hv-analysis/SKILL.md) | 手动 | 用横纵分析法做比较研究 |
 | [archify](archify/SKILL.md) | 按需 | 架构图、流程图、专题页和明确需要的 PR 变更图 |
 | [course-materials-to-notes](course-materials-to-notes/SKILL.md) | 按需 | 课程归档、逐讲笔记、原文重建和局部审校 |
+| [humanities-notes](humanities-notes/SKILL.md) | 按需 | 整理人文社科课堂随记，保留个人思考，用同讲材料补漏，默认写回 Obsidian |
 | [homework-delivery](homework-delivery/SKILL.md) | 按需 | 完整作业、实验报告与提交包。简短答疑直接处理 |
 | [hpc-agent](hpc-agent/SKILL.md) | 按需 | 仅在目标确定为共享 h100-15 集群时管理任务 |
 | [model-training](model-training/SKILL.md) | 按需 | 在指定环境复现官方配方、做自研实验或恢复训练 |
@@ -35,6 +36,7 @@
 - `hpc-agent` 依赖已配置的集群连接与远端 CLI。`model-training` 按实际环境选择调度方式，只有经过验证的监督与续训机制才能支持无人值守恢复。两项技能源自 [hpc-agent](https://github.com/threeyang3/hpc-agent) 的 `skills/`，此处单独维护。
 - `agent-goal-brief` 与 `project-closeout` 分别改编自 [khazix-skills](https://github.com/KKKKhazix/khazix-skills) 的 leader 和 neat-freak。目录内保留了[任务书来源](agent-goal-brief/UPSTREAM.md)和[收尾流程来源](project-closeout/UPSTREAM.md)及 MIT 许可。
 - `obsidian-cli` 需要开启 CLI 的 Obsidian。Obsidian 笔记和 JSON Canvas 的文件格式说明可以独立使用。
+- `humanities-notes` 可直接编辑 Markdown 文件。可选的 `~/.local/share/codex-skill-tools/humanities-notes/course-root.txt` 只在本机保存一行课程目录路径，未指定笔记库时用于定位。
 
 ### 单独管理本机工具
 
