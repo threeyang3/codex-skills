@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Build one Codex-only profile from a local upstream skill. Never edit the source."""
+"""Prepare optional local tools from a pristine upstream skill for use outside skill directories."""
 import argparse
 from pathlib import Path
 import re
 import shutil
 
-PROFILES = Path(__file__).resolve().parent / "profiles"
-MANUAL = {"frontend-design", "hv-analysis", "archify-pr"}
 
 
 def replace_once(text, old, new):
@@ -99,47 +97,23 @@ def prepare(source, output):
     name = source.name
     if not re.search(rf"^name: {re.escape(name)}$", front, flags=re.M):
         raise ValueError("Source name must match its skill directory")
-    profile = (PROFILES / (name + ".md")).read_text(encoding="utf-8")
-    if not profile.startswith(f"---\nname: {name}\n"):
-        raise ValueError("Profile name mismatch")
+    adapters = {"archify": restrict_browser, "storage-analyzer": adapt_storage,
+                "hv-analysis": adapt_report_author}
+    if name not in adapters:
+        raise ValueError(f"Supported tools: {', '.join(sorted(adapters))}")
     if source.resolve() in (output.resolve(), *output.resolve().parents):
         raise ValueError("Choose a staging directory outside the upstream skill")
     if any(p.is_symlink() for p in source.rglob("*")):
         raise ValueError("Review nested symlinks before copying")
-    if name in MANUAL and (source / "agents/openai.yaml").exists():
-        raise ValueError("Merge the existing UI metadata before changing policy")
 
-    # Retain original licensing, attribution, APIs, examples, and scripts locally.
-    attribution = re.search(r"^license: .*", front, flags=re.M | re.S)
-    if attribution:
-        profile = replace_once(profile, "\n---\n", "\n" + attribution[0].rstrip() + "\n---\n")
     target = output / name
     target.mkdir(parents=True, exist_ok=False)
     try:
+        # Keep the upstream attribution and licenses. These files are not a skill.
         shutil.copytree(source, target, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("__pycache__", ".DS_Store", ".git", "*.pyc"))
-        (target / "SKILL.md").write_text(profile, encoding="utf-8")
-        if name in MANUAL:
-            (target / "agents").mkdir(exist_ok=True)
-            (target / "agents/openai.yaml").write_text(
-                "policy:\n  allow_implicit_invocation: false\n", encoding="utf-8")
-        if name == "archify":
-            restrict_browser(target)
-        elif name == "storage-analyzer":
-            adapt_storage(target)
-        elif name == "hv-analysis":
-            adapt_report_author(target)
-        elif name in {"json-canvas", "obsidian-cli", "obsidian-markdown"}:
-            # Keep the upstream format/command tables available for uncommon options.
-            ref = target / "references/upstream.md"
-            ref.parent.mkdir(exist_ok=True)
-            with ref.open("x", encoding="utf-8") as stream:
-                table = text.split("---\n", 2)[2]
-                if name == "obsidian-markdown":
-                    table = table[table.index("## Internal Links"):]
-                stream.write(table.replace("](references/", "]("))
-            with (target / "SKILL.md").open("a", encoding="utf-8") as stream:
-                stream.write("\n需要核对罕用字段或命令时可查[原版速查表](references/upstream.md)，只参考格式及参数。\n")
+        (target / "SKILL.md").rename(target / "UPSTREAM.md")
+        adapters[name](target)
     except Exception:
         shutil.rmtree(target)
         raise
@@ -149,6 +123,6 @@ def prepare(source, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Existing upstream skill directory")
-    parser.add_argument("output", type=Path, help="Staging parent, must not contain a copy of this skill")
+    parser.add_argument("output", type=Path, help="Staging parent, must not contain a copy of this tool")
     args = parser.parse_args()
     print(prepare(args.source, args.output))

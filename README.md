@@ -1,6 +1,6 @@
 # 个人 Codex Skills
 
-仓库维护 14 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
+仓库维护 22 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
 
 | 技能 | 调用 | 适用范围 |
 | --- | --- | --- |
@@ -8,7 +8,9 @@
 | [agent-goal-brief](agent-goal-brief/SKILL.md) | 手动 | 给独立执行者写任务书，注明目标、真实限制与验收依据 |
 | [project-closeout](project-closeout/SKILL.md) | 手动 | 按指定范围检查交接、发布状态或工程资料 |
 | [product-documentation](product-documentation/SKILL.md) | 按需 | 撰写产品文档，制作演示素材。仅拍摄时读取[截图指南](product-documentation/references/screenshots.md) |
-| [product-demo-visuals](product-demo-visuals/SKILL.md) | 手动 | 兼容以前的截图调用，可独立安装 |
+| [frontend-design](frontend-design/SKILL.md) | 手动 | 新界面与视觉改版探索 |
+| [hv-analysis](hv-analysis/SKILL.md) | 手动 | 用横纵分析法做比较研究 |
+| [archify](archify/SKILL.md) | 按需 | 架构图、流程图、专题页和明确需要的 PR 变更图 |
 | [course-materials-to-notes](course-materials-to-notes/SKILL.md) | 按需 | 课程归档、逐讲笔记、原文重建和局部审校 |
 | [homework-delivery](homework-delivery/SKILL.md) | 按需 | 完整作业、实验报告与提交包。简短答疑直接处理 |
 | [hpc-agent](hpc-agent/SKILL.md) | 按需 | 仅在目标确定为共享 h100-15 集群时管理任务 |
@@ -18,27 +20,41 @@
 | [manjian-library](manjian-library/SKILL.md) | 按需 | 查找、登记及整理漫笺书库 |
 | [mediabase-maintenance](mediabase-maintenance/SKILL.md) | 按需 | 维护指定的 MediaBase 文娱库及配套插件 |
 | [quark-drive-local](quark-drive-local/SKILL.md) | 按需 | 通过已核验版本的本机夸克 CLI 操作用户指定文件 |
+| [storage-analyzer](storage-analyzer/SKILL.md) | 按需 | 分析磁盘和目录占用，按需生成存储报告 |
+| [obsidian-cli](obsidian-cli/SKILL.md) | 按需 | 运行中 Obsidian 的索引、命令和插件调试 |
+| [obsidian-markdown](obsidian-markdown/SKILL.md) | 按需 | 双链、嵌入、提示块等 Obsidian 语法 |
+| [json-canvas](json-canvas/SKILL.md) | 按需 | JSON Canvas 白板文件 |
+| [eagle](eagle/SKILL.md) | 按需 | 查询与管理本机 Eagle 素材库 |
+| [realman1-camera-calibration](realman1-camera-calibration/SKILL.md) | 按需 | 机械臂腕部与固定相机的标定、复核和归档 |
 
-### 使用前提
+原 `$product-demo-visuals` 改用 `$product-documentation`，注明只要截图。原 `$archify-pr` 改用 `$archify`，注明需要 PR 变更图。旧入口可在更新后卸载。
+
+## 使用前提
 
 - `hpc-agent` 依赖已配置的集群连接与远端 CLI。`model-training` 按实际环境选择调度方式，只有经过验证的监督与续训机制才能支持无人值守恢复。两项技能源自 [hpc-agent](https://github.com/threeyang3/hpc-agent) 的 `skills/`，此处单独维护。
 - `agent-goal-brief` 与 `project-closeout` 分别改编自 [khazix-skills](https://github.com/KKKKhazix/khazix-skills) 的 leader 和 neat-freak。目录内保留了[任务书来源](agent-goal-brief/UPSTREAM.md)和[收尾流程来源](project-closeout/UPSTREAM.md)及 MIT 许可。
-- `quark-drive-local` 依赖本地已授权的厂商 CLI 和 Node.js 18+。保留原 CLI 文件，单独禁用原版 `quarkclouddrive` 技能即可。用 `node quark-drive-local/scripts/drive.cjs --check` 离线核对构建。升级后需重新检查厂商版本。封装拒绝会话参数，不能保证厂商零遥测。
+- `obsidian-cli` 需要开启 CLI 的 Obsidian。Obsidian 笔记和 JSON Canvas 的文件格式说明可以独立使用。
 
-## 第三方技能的本地适配
+### 单独管理本机工具
 
-[prepare_codex.py](tools/prepare_codex.py) 使用本机已有的上游包，在独立暂存目录生成副本。仓库只提供[适配说明](tools/profiles)和修改逻辑，不分发上游程序。Python 3.9+，不安装软件、不改动源目录、不更新应用配置。请使用未经适配的上游目录，输出位置不可已有同名技能。
+CC Switch 更新时会替换技能目录。配套程序、登录状态和设备资料放在 `~/.local/share/codex-skill-tools/`，更新技能时无需重装这些工具。首次在新设备使用时按需准备。
+
+| 子目录 | 所需内容 |
+| --- | --- |
+| `archify/` | 适配过的 Archify 3.3 核心、渲染器与示例。使用原生静态检查和内置浏览器复核 |
+| `hv-analysis/` | 可选的报告结构和 PDF 转换器，默认不填作者 |
+| `storage-analyzer/` | 可选的整机扫描与报告工具。整机扫描需要 `--full`，交互服务需要 `--interactive` |
+| `eagle/` | Eagle 工具的 `scripts/eagle-api-cli.js` 及 `references/`，运行时需本机 Eagle MCP 插件 |
+| `realman1-camera-calibration/` | 自备设备说明 `LOCAL.md`、私有 `references/` 与 `scripts/` |
+| `quarkclouddrive/` | Node.js 18+ 与已授权的厂商 CLI。保留两个脚本和私有数据相对位置，见[使用说明](quark-drive-local/SKILL.md) |
+
+[prepare_runtime.py](tools/prepare_runtime.py) 仅用于表中前三种工具的首次准备或上游程序换版。用 Python 3.9+ 从未适配的上游目录生成新目录，保留许可与原文。脚本不会安装软件或改动原目录。升级时先审查版本差异，再暂存、验证和替换对应工具。示例使用 Archify 的本地上游目录。
 
 ```sh
-python3 tools/prepare_codex.py /path/to/upstream/archify /path/to/staging
+python3 tools/prepare_runtime.py /path/to/upstream/archify /path/to/staging
 ```
 
-- `frontend-design`、`hv-analysis`、`archify-pr` 改为手动调用。横纵分析报告默认不署名。
-- `obsidian-cli`、`obsidian-markdown`、`json-canvas` 仅用于对应工具、语法和文件格式。
-- `storage-analyzer` 默认按范围只读分析。整机盘点显式使用 `--full`，交互服务需要 `--interactive`，不会自动打开浏览器。
-- `archify` 基于 3.3 的本机版，保留原生渲染、来源核验和静态 SVG 导出，关闭外部浏览器入口。按生成的说明使用内置浏览器复核，不将人工检查记为原版 browser-check。
-
-上游版本变化时先核对脚本差异，再重建并测试。安装前检查目标是否为共享链接，备份原目录及链接，避免向其他客户端写入专属规则。切换到新副本后核对 Codex 发现的路径和调用策略。第三方自动更新可能替换适配内容。
+夸克封装只接受核验过的构建。用 `node quark-drive-local/scripts/drive.cjs --check` 离线核对，厂商升级后需复核。封装拒绝传递会话参数，无法保证厂商零遥测。
 
 ## 用 CC Switch 安装和更新
 
@@ -46,6 +62,10 @@ python3 tools/prepare_codex.py /path/to/upstream/archify /path/to/staging
 2. 安装新 skill 时，打开 **Skills → 发现**，点击 **刷新仓库**，搜索 skill 名称。在 **安装到** 选择 **Codex**，再点击 **安装**。
 3. 更新已安装的 skill 时，在 **Skills** 中选择 **检查更新**，选中要更新的条目并确认。若预期的更新未出现，先确认改动已进入 GitHub 的 `main`，再核对安装来源。
 4. 在 **已安装** 中确认条目的来源为 `threeyang3/codex-skills`，且 **Codex** 已启用。若同名条目显示为「本地导入」，先把需要保留的改动合入仓库，再卸载该条目并从 **发现** 页安装仓库版本。
+
+建议用软链接让 `~/.codex/skills/<名称>` 指向 `~/.cc-switch/skills/<名称>`。避免在 `~/.agents/skills` 安装同名副本。更新完成后可开新会话使用新版。
+
+在已同步到目标版本的仓库根目录运行 `python3 tools/check_install.py`，可只读核对整套安装的来源、登记哈希、实际文件和链接。适用于 CC Switch 4.0.52 默认目录。只安装部分技能时，未安装项也会列出。此命令不联网，不更新安装内容。
 
 ## 发布新建或修改的 Skill
 

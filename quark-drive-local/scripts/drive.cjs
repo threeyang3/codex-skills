@@ -2,7 +2,7 @@
 
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
-const { readFileSync } = require('node:fs');
+const fs = require('node:fs');
 const { homedir } = require('node:os');
 const path = require('node:path');
 
@@ -106,11 +106,19 @@ function environment(source) {
   return env;
 }
 
-function verifiedCli(env, digest = reviewed) {
-  const home = env.CODEX_HOME || path.join(homedir(), '.codex');
-  const cli = env.QUARK_DRIVE_CLI || path.join(home, 'skills', 'quarkclouddrive', 'scripts', 'quark-drive.cjs');
+function verifiedCli(env, digest = reviewed, files = fs) {
+  let cli = env.QUARK_DRIVE_CLI;
+  if (cli === undefined) {
+    const home = env.HOME || homedir();
+    const suffix = path.join('quarkclouddrive', 'scripts', 'quark-drive.cjs');
+    const current = path.join(home, '.local', 'share', 'codex-skill-tools', suffix);
+    const legacy = path.join(env.CODEX_HOME || path.join(home, '.codex'), 'skills', suffix);
+    // Only a missing default permits fallback. Broken links and access errors fail closed.
+    const present = file => files.lstatSync(file, { throwIfNoEntry: false });
+    cli = !present(current) && present(legacy) ? legacy : current;
+  }
   if (!path.isAbsolute(cli)) throw new Error('CLI 路径必须为绝对路径');
-  const actual = createHash('sha256').update(readFileSync(cli)).digest('hex');
+  const actual = createHash('sha256').update(files.readFileSync(cli)).digest('hex');
   if (actual !== digest) throw new Error('CLI 构建尚未核验，已停止');
   return cli;
 }
@@ -141,7 +149,7 @@ function main(argv, env, readInput, { launch = spawnSync, verify = verifiedCli }
 }
 
 if (require.main === module) {
-  try { process.exitCode = main(process.argv.slice(2), process.env, () => readFileSync(0, 'utf8')); }
+  try { process.exitCode = main(process.argv.slice(2), process.env, () => fs.readFileSync(0, 'utf8')); }
   catch (error) { console.error(error.message); process.exitCode = 2; }
 }
 module.exports = { argumentsFor, environment, verifiedCli, main };

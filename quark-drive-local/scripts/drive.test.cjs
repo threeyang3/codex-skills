@@ -5,6 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
+const path = require('node:path');
 const { argumentsFor, main, verifiedCli } = require('./drive.cjs');
 
 test('search passes one business keyword and a minimal environment to Node', () => {
@@ -89,4 +90,31 @@ test('unreviewed and relative CLI paths fail closed', () => {
   assert.equal(verifiedCli(env, digest), __filename);
   assert.throws(() => verifiedCli(env), /尚未核验/);
   assert.throws(() => verifiedCli({ QUARK_DRIVE_CLI: 'local.cjs' }), /绝对路径/);
+});
+
+test('prefer the independent runtime and never retry a failed path with an older CLI', () => {
+  const env = { HOME: __dirname, CODEX_HOME: path.join(__dirname, 'custom-codex') };
+  const suffix = path.join('quarkclouddrive', 'scripts', 'quark-drive.cjs');
+  const current = path.join(env.HOME, '.local', 'share', 'codex-skill-tools', suffix);
+  const legacy = path.join(env.CODEX_HOME, 'skills', suffix);
+  const digest = createHash('sha256').update('reviewed').digest('hex');
+  const contents = new Map([[current, 'reviewed'], [legacy, 'reviewed']]);
+  const files = {
+    lstatSync(file) { return contents.has(file) ? {} : undefined; },
+    readFileSync(file) {
+      if (!contents.get(file)) throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+      return contents.get(file);
+    },
+  };
+  assert.equal(verifiedCli(env, digest, files), current);
+  assert.equal(verifiedCli({ ...env, QUARK_DRIVE_CLI: legacy }, digest, files), legacy);
+  contents.set(current, 'unexpected build');
+  assert.throws(() => verifiedCli(env, digest, files), /尚未核验/);
+  contents.set(current, null); // Dangling symlink.
+  assert.throws(() => verifiedCli(env, digest, files), { code: 'ENOENT' });
+  contents.delete(current);
+  assert.equal(verifiedCli(env, digest, files), legacy);
+  assert.throws(() => verifiedCli({ ...env, QUARK_DRIVE_CLI: current }, digest, files), { code: 'ENOENT' });
+  contents.set(legacy, 'unexpected build');
+  assert.throws(() => verifiedCli(env, digest, files), /尚未核验/);
 });

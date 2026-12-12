@@ -1,0 +1,6 @@
+interface:
+  display_name: "Frontend Design"
+  short_description: "Explore interface design within existing product constraints"
+  default_prompt: "Use $frontend-design to improve this interface while respecting its users and existing design system."
+policy:
+  allow_implicit_invocation: false

@@ -14,3 +14,5 @@ obsidian vault="测试库" dev:errors
 ```
 
 根据已安装版本的帮助核对参数。涉及改名或移动时检查链接更新。调试插件优先使用隔离库，按需要选择 `plugin:reload`、`dev:dom`、`dev:console` 或 `dev:screenshot`。只读取调试信息时不重载插件。遵守当前环境的窗口限制，`silent` 不能保证应用不会激活。
+
+改属性、核对任务或排查样式时可用[命令示例](references/commands.md)。其他参数按当前版本的 `obsidian help` 和 [Obsidian CLI 文档](https://help.obsidian.md/cli) 核实。
