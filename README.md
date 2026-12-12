@@ -1,6 +1,6 @@
 # 个人 Codex Skills
 
-仓库维护 24 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
+仓库维护 27 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
 
 | 技能 | 调用 | 适用范围 |
 | --- | --- | --- |
@@ -18,6 +18,9 @@
 | [hpc-agent](hpc-agent/SKILL.md) | 按需 | 仅在目标确定为共享 h100-15 集群时管理任务 |
 | [model-training](model-training/SKILL.md) | 按需 | 在指定环境复现官方配方、做自研实验或恢复训练 |
 | [private-static-site-deploy](private-static-site-deploy/SKILL.md) | 按需 | 在 Cloudflare Workers Static Assets 与 Access 上部署或审查私有静态站点 |
+| [wrangler](wrangler/SKILL.md) | 按需 | Wrangler 命令、目标环境、配置与资源绑定、版本发布及回滚 |
+| [workers-best-practices](workers-best-practices/SKILL.md) | 按需 | Workers 运行时的请求隔离、异步任务、流式响应与平台接口 |
+| [workers-development](workers-development/SKILL.md) | 按需 | 复现和调试 Worker 请求、绑定与日志，区分模拟数据和真实资源 |
 | [manga-organize](manga-organize/SKILL.md) | 按需 | 漫画整理、修版、续做、章节与书目验证、按授权归档 |
 | [manjian-library](manjian-library/SKILL.md) | 按需 | 查找、登记及整理漫笺书库 |
 | [mediabase-maintenance](mediabase-maintenance/SKILL.md) | 按需 | 维护指定的 MediaBase 文娱库及配套插件 |
@@ -32,6 +35,8 @@
 原 `$product-demo-visuals` 改用 `$product-documentation`，注明只要截图。原 `$archify-pr` 改用 `$archify`，注明需要 PR 变更图。旧入口可在更新后卸载。
 
 ## 使用前提
+
+- 三个 Workers 技能按需独立使用，改编自 [Cloudflare Skills](https://github.com/cloudflare/skills/tree/a1a43d22585ad23bc4e51dc45dd70be030315939/skills)。每个目录保留原版 Apache-2.0 许可与来源。按项目现有工具工作，不附带 CLI、账号或插件。Workers Static Assets 与 Access 的私站部署仍由 `private-static-site-deploy` 处理。
 
 - `hpc-agent` 依赖已配置的集群连接与远端 CLI。`model-training` 按实际环境选择调度方式，只有经过验证的监督与续训机制才能支持无人值守恢复。两项技能源自 [hpc-agent](https://github.com/threeyang3/hpc-agent) 的 `skills/`，此处单独维护。
 - `agent-goal-brief` 与 `project-closeout` 分别改编自 [khazix-skills](https://github.com/KKKKhazix/khazix-skills) 的 leader 和 neat-freak。目录内保留了[任务书来源](agent-goal-brief/UPSTREAM.md)和[收尾流程来源](project-closeout/UPSTREAM.md)及 MIT 许可。

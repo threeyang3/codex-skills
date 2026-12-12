@@ -1,0 +1,4 @@
+interface:
+  display_name: "Workers 实践审查"
+  short_description: "审查 Cloudflare Workers 的请求隔离、异步任务、数据流和运行时配置"
+  default_prompt: "用 $workers-best-practices 审查这次 Worker 代码改动，指出有证据的问题和验证方法。"
