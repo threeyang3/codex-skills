@@ -1,6 +1,6 @@
 # 个人 Codex Skills
 
-仓库维护 27 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
+仓库维护 28 个可独立安装的技能。安装后可直接用 `$技能名` 点名。标为「手动」的入口在 `agents/openai.yaml` 中设置了 `policy.allow_implicit_invocation: false`。其余技能按任务选择，日常开发无需先访谈、写任务书或做全项目审计。
 
 | 技能 | 调用 | 适用范围 |
 | --- | --- | --- |
@@ -10,6 +10,7 @@
 | [project-closeout](project-closeout/SKILL.md) | 手动 | 按指定范围检查交接、发布状态或工程资料 |
 | [product-documentation](product-documentation/SKILL.md) | 按需 | 撰写产品文档，制作演示素材。仅拍摄时读取[截图指南](product-documentation/references/screenshots.md) |
 | [frontend-design](frontend-design/SKILL.md) | 手动 | 新界面与视觉改版探索 |
+| [theme-site](theme-site/SKILL.md) | 按需 | 为歌手、作家、演员等设计与制作主题网站、粉丝站和作品展馆，支持多版预览及审美评审 |
 | [hv-analysis](hv-analysis/SKILL.md) | 手动 | 用横纵分析法做比较研究 |
 | [archify](archify/SKILL.md) | 按需 | 架构图、流程图、专题页和明确需要的 PR 变更图 |
 | [course-materials-to-notes](course-materials-to-notes/SKILL.md) | 按需 | 课程归档、逐讲笔记、原文重建和局部审校 |
