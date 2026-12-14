@@ -1,4 +1,4 @@
 interface:
   display_name: "人物与作品主题网站"
-  short_description: "为歌手、作家、演员与文化主题打造有个人气质的沉浸式网站，兼顾作品探索与日常使用"
-  default_prompt: "用 $theme-site 从这个主题的代表作出发，设计并实现一座可以深入探索作品的沉浸式网站。"
+  short_description: "为歌手、作家、演员等制作沉浸式主题站，先预览多种视觉风格与浏览路径，再按选稿实现"
+  default_prompt: "用 $theme-site 从代表作出发，先做几版视觉风格和网站结构各有特色的可交互预览，等我选定后再开发。"
