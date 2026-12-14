@@ -4,7 +4,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const { argumentsFor, main, verifiedCli } = require('./drive.cjs');
 
@@ -12,6 +11,7 @@ test('search passes one business keyword and a minimal environment to Node', () 
   const source = {
     HOME: 'test-home', PATH: 'test-bin', CODEX_THREAD_ID: 'discard',
     NODE_OPTIONS: 'discard', SESSION_INPUT: 'discard', QK_E2E_WPK: '1',
+    AGENT_PRODUCT_TARGET: 'quark', QODERCN_CLI: '1', QODERCN_CONFIG_DIR: 'discard',
   };
   let calls = 0;
   const keyword = '报告 "a" | $(echo b)';
@@ -72,6 +72,15 @@ test('transfer targets, full FIDs and explicit scopes survive translation', () =
   assert.throws(() => argumentsFor('ai qa', { query: 'Q' }));
 });
 
+test('directory enumeration and upload keep the requested scope', () => {
+  const target = { 'parent-fid': 'signature|0001' };
+  assert.deepEqual(argumentsFor('read browse', { ...target, all: true, 'page-size': '50' }),
+    ['browse', '--parent-fid', 'signature|0001', '--all', '--page-size', '50']);
+  assert.throws(() => argumentsFor('read browse', { ...target, page: '2' }), /未允许/);
+  assert.deepEqual(argumentsFor('write upload', { ...target, paths: [__filename] }),
+    ['upload', __filename, '--parent-fid', 'signature|0001']);
+});
+
 test('batch apply distinguishes a checked proposal from a resumption', () => {
   const task = { 'task-dir': __dirname };
   const apply = 'write file-organize apply';
@@ -86,8 +95,6 @@ test('batch apply distinguishes a checked proposal from a resumption', () => {
 
 test('unreviewed and relative CLI paths fail closed', () => {
   const env = { QUARK_DRIVE_CLI: __filename };
-  const digest = createHash('sha256').update(readFileSync(__filename)).digest('hex');
-  assert.equal(verifiedCli(env, digest), __filename);
   assert.throws(() => verifiedCli(env), /尚未核验/);
   assert.throws(() => verifiedCli({ QUARK_DRIVE_CLI: 'local.cjs' }), /绝对路径/);
 });
@@ -97,8 +104,11 @@ test('prefer the independent runtime and never retry a failed path with an older
   const suffix = path.join('quarkclouddrive', 'scripts', 'quark-drive.cjs');
   const current = path.join(env.HOME, '.local', 'share', 'codex-skill-tools', suffix);
   const legacy = path.join(env.CODEX_HOME, 'skills', suffix);
-  const digest = createHash('sha256').update('reviewed').digest('hex');
-  const contents = new Map([[current, 'reviewed'], [legacy, 'reviewed']]);
+  const hash = text => createHash('sha256').update(text).digest('hex');
+  const builds = new Map([[hash('new'), hash('new-worker')], [hash('old'), hash('old-worker')]]);
+  const worker = file => path.join(path.dirname(file), 'hash-worker.cjs');
+  const contents = new Map([[current, 'new'], [legacy, 'old'],
+    [worker(current), 'new-worker'], [worker(legacy), 'old-worker']]);
   const files = {
     lstatSync(file) { return contents.has(file) ? {} : undefined; },
     readFileSync(file) {
@@ -106,15 +116,20 @@ test('prefer the independent runtime and never retry a failed path with an older
       return contents.get(file);
     },
   };
-  assert.equal(verifiedCli(env, digest, files), current);
-  assert.equal(verifiedCli({ ...env, QUARK_DRIVE_CLI: legacy }, digest, files), legacy);
+  assert.equal(verifiedCli(env, builds, files), current);
+  assert.equal(verifiedCli({ ...env, QUARK_DRIVE_CLI: legacy }, builds, files), legacy);
+  contents.set(worker(current), 'old-worker');
+  assert.throws(() => verifiedCli(env, builds, files), /hash-worker/);
+  contents.delete(worker(current));
+  contents.set(path.join(path.dirname(current), 'hash-worker.ts'), 'new-worker');
+  assert.throws(() => verifiedCli(env, builds, files), { code: 'ENOENT' });
   contents.set(current, 'unexpected build');
-  assert.throws(() => verifiedCli(env, digest, files), /尚未核验/);
+  assert.throws(() => verifiedCli(env, builds, files), /尚未核验/);
   contents.set(current, null); // Dangling symlink.
-  assert.throws(() => verifiedCli(env, digest, files), { code: 'ENOENT' });
+  assert.throws(() => verifiedCli(env, builds, files), { code: 'ENOENT' });
   contents.delete(current);
-  assert.equal(verifiedCli(env, digest, files), legacy);
-  assert.throws(() => verifiedCli({ ...env, QUARK_DRIVE_CLI: current }, digest, files), { code: 'ENOENT' });
+  assert.equal(verifiedCli(env, builds, files), legacy);
+  assert.throws(() => verifiedCli({ ...env, QUARK_DRIVE_CLI: current }, builds, files), { code: 'ENOENT' });
   contents.set(legacy, 'unexpected build');
-  assert.throws(() => verifiedCli(env, digest, files), /尚未核验/);
+  assert.throws(() => verifiedCli(env, builds, files), /尚未核验/);
 });

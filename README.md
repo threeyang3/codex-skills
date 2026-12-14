@@ -41,7 +41,7 @@
 
 - `hpc-agent` 依赖已配置的集群连接与远端 CLI。`model-training` 按实际环境选择调度方式，只有经过验证的监督与续训机制才能支持无人值守恢复。两项技能源自 [hpc-agent](https://github.com/threeyang3/hpc-agent) 的 `skills/`，此处单独维护。
 - `agent-goal-brief` 与 `project-closeout` 分别改编自 [khazix-skills](https://github.com/KKKKhazix/khazix-skills) 的 leader 和 neat-freak。目录内保留了[任务书来源](agent-goal-brief/UPSTREAM.md)和[收尾流程来源](project-closeout/UPSTREAM.md)及 MIT 许可。
-- `obsidian-cli` 需要开启 CLI 的 Obsidian。Obsidian 笔记和 JSON Canvas 的文件格式说明可以独立使用。
+- 三个笔记与白板技能改编自 [Obsidian Skills](https://github.com/obsidianmd/obsidian-skills/tree/9c9560a870fd490b0e1a847f2c8401a50e2d931d/plugins/obsidian/skills)，各自保留 MIT 许可。`obsidian-cli` 需要开启 CLI 的 Obsidian。笔记和 JSON Canvas 的格式说明可以独立使用。
 - `humanities-notes` 可直接编辑 Markdown 文件。可选的 `~/.local/share/codex-skill-tools/humanities-notes/course-root.txt` 只在本机保存一行课程目录路径，未指定笔记库时用于定位。
 
 ### 单独管理本机工具
@@ -50,20 +50,22 @@ CC Switch 更新时会替换技能目录。配套程序、登录状态和设备�
 
 | 子目录 | 所需内容 |
 | --- | --- |
-| `archify/` | 适配过的 Archify 3.3 核心、渲染器与示例。使用原生静态检查和内置浏览器复核 |
-| `hv-analysis/` | 可选的报告结构和 PDF 转换器，默认不填作者 |
-| `storage-analyzer/` | 可选的整机扫描与报告工具。整机扫描需要 `--full`，交互服务需要 `--interactive` |
+| `archify/` | 已适配 [Archify 3.3.5](https://github.com/tt-a1i/archify/releases/tag/v3.3.5)，兼容 3.3.4。使用原生静态检查和内置浏览器复核 |
+| `hv-analysis/` | 可选的报告结构和 HTML、PDF 转换器，默认不填作者 |
+| `storage-analyzer/` | 可选的整机扫描与报告工具。整机扫描需要 `--full`，交互服务需要 `--interactive`。回收范围见[存储分析](storage-analyzer/SKILL.md) |
 | `eagle/` | Eagle 工具的 `scripts/eagle-api-cli.js` 及 `references/`，运行时需本机 Eagle MCP 插件 |
 | `realman1-camera-calibration/` | 自备设备说明 `LOCAL.md`、私有 `references/` 与 `scripts/` |
 | `quarkclouddrive/` | Node.js 18+ 与已授权的厂商 CLI。保留两个脚本和私有数据相对位置，见[使用说明](quark-drive-local/SKILL.md) |
 
-[prepare_runtime.py](tools/prepare_runtime.py) 仅用于表中前三种工具的首次准备或上游程序换版。用 Python 3.9+ 从未适配的上游目录生成新目录，保留许可与原文。脚本不会安装软件或改动原目录。升级时先审查版本差异，再暂存、验证和替换对应工具。示例使用 Archify 的本地上游目录。
+[prepare_runtime.py](tools/prepare_runtime.py) 仅用于表中前三种工具的首次准备或上游程序换版。在完整仓库中用 Python 3.9+ 从未适配的上游目录生成新目录，保留许可与原文。脚本不会安装软件或改动原目录。升级时先审查版本差异，再暂存、验证和替换对应工具。示例使用 Archify 的本地上游目录。
 
 ```sh
 python3 tools/prepare_runtime.py /path/to/upstream/archify /path/to/staging
 ```
 
-夸克封装只接受核验过的构建。用 `node quark-drive-local/scripts/drive.cjs --check` 离线核对，厂商升级后需复核。封装拒绝传递会话参数，无法保证厂商零遥测。
+横纵分析和存储分析按 [Khazix 上游版本](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96)各自的完整技能目录核对摘要。存储分析只接受此次核验的版本，准备时还要用到仓库中的[路径检查](tools/storage_policy.py)、系统说明与许可。旧安装可从换版前的备份恢复。
+
+夸克封装只接受核验过的主脚本和工作脚本组合。用 `node quark-drive-local/scripts/drive.cjs --check` 离线核对，厂商升级后需复核。封装拒绝传递会话参数，无法保证厂商零遥测。
 
 ## 技能管理
 
@@ -80,7 +82,11 @@ python3 tools/prepare_runtime.py /path/to/upstream/archify /path/to/staging
 
 建议用软链接让 `~/.codex/skills/<名称>` 指向 `~/.cc-switch/skills/<名称>`。避免在 `~/.agents/skills` 安装同名副本。更新完成后可开新会话使用新版。
 
-在已同步到目标版本的仓库根目录运行 `python3 tools/check_install.py`，可只读核对整套安装的来源、登记哈希、实际文件和链接。适用于 CC Switch 4.0.52 默认目录。只安装部分技能时，未安装项也会列出。此命令不联网，不更新安装内容。
+在已同步到目标版本的仓库根目录核对来源、登记哈希、实际文件和链接。适用于 CC Switch 4.0.52 默认目录，检查不联网也不更新安装。
+
+- `python3 tools/check_install.py theme-site skill-manager` 只检查列出的技能。
+- `python3 tools/check_install.py --installed` 跳过完全未安装的项，仍检查残留目录、失效链接及已撤下的旧登记。
+- `python3 tools/check_install.py` 严格核对全库，未安装也会报告异常。
 
 ## 发布新建或修改的 Skill
 
@@ -110,9 +116,10 @@ GitHub 的 `main` 是 CC Switch 的更新来源。在仓库工作副本中编辑
 
 ## 本地验证
 
-在仓库根目录运行课程校验器的单元测试和夸克封装的离线模拟测试。两者都不需要云盘账户。
+在仓库根目录按改动范围运行维护工具、课程校验器和夸克封装的离线测试。无需云盘账户或访问真实用户资料。
 
 ```sh
+python3 -m unittest discover -s tools -p 'test_*.py'
 python3 -m unittest discover -s course-materials-to-notes/scripts -p 'test_*.py'
 node --test quark-drive-local/scripts/drive.test.cjs
 ```

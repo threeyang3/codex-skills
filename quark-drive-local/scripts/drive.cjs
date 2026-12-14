@@ -6,9 +6,13 @@ const fs = require('node:fs');
 const { homedir } = require('node:os');
 const path = require('node:path');
 
-// Quark CLI 1.0.25-876f30d. Review the browser, tracing and argument paths
-// before adding another build. Never accept a digest from a request.
-const reviewed = 'b19755822486bd812c76e15de31e9213bccfa2cc6ed1e639c43201e5cf2e07b5';
+// Review command, browser, tracing and account paths before adding a pair.
+// Pin the worker to its CLI. Never trust digests supplied by a request.
+const worker = 'b0d886c4835af1cd426cf7519a267d7db7311d403984a965d07e2227de7a40a2';
+const reviewed = new Map([
+  ['b19755822486bd812c76e15de31e9213bccfa2cc6ed1e639c43201e5cf2e07b5', worker], // 1.0.25-876f30d
+  ['cc9f892b189887a59a9ac72f1f89f6363cfde7062ecb57776d41d8a1b054e6cd', worker], // 1.0.26-b8b542bf
+]);
 const commands = new Map(Object.entries({
   'read search': 'keyword parent-fid? search-type? size?',
   'read browse': 'parent-fid? all? page-size? task-dir?',
@@ -97,7 +101,7 @@ function argumentsFor(command, data) {
 }
 
 function environment(source) {
-  // The reviewed build checks both internal flags to suppress WPK.
+  // Both reviewed builds check both internal flags to suppress WPK.
   const env = { CODEX_SHELL: '1', QK_E2E_ACTIVE: '1', QK_E2E_WPK: '0' };
   for (const key of ['HOME', 'PATH', 'SystemRoot', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA',
     'TMPDIR', 'TEMP', 'TMP', 'LANG', 'LC_ALL', 'TZ', 'NODE_EXTRA_CA_CERTS']) {
@@ -106,7 +110,7 @@ function environment(source) {
   return env;
 }
 
-function verifiedCli(env, digest = reviewed, files = fs) {
+function verifiedCli(env, builds = reviewed, files = fs) {
   let cli = env.QUARK_DRIVE_CLI;
   if (cli === undefined) {
     const home = env.HOME || homedir();
@@ -118,8 +122,14 @@ function verifiedCli(env, digest = reviewed, files = fs) {
     cli = !present(current) && present(legacy) ? legacy : current;
   }
   if (!path.isAbsolute(cli)) throw new Error('CLI 路径必须为绝对路径');
-  const actual = createHash('sha256').update(files.readFileSync(cli)).digest('hex');
-  if (actual !== digest) throw new Error('CLI 构建尚未核验，已停止');
+  cli = path.resolve(cli);
+  const sha256 = file => createHash('sha256').update(files.readFileSync(file)).digest('hex');
+  const expected = builds.get(sha256(cli));
+  if (!expected) throw new Error('CLI 构建尚未核验，已停止');
+  // The CLI finds its worker next to argv[1]. Do not allow its .ts fallback.
+  if (sha256(path.join(path.dirname(cli), 'hash-worker.cjs')) !== expected) {
+    throw new Error('hash-worker.cjs 与已核验的 CLI 构建不匹配，已停止');
+  }
   return cli;
 }
 
@@ -133,7 +143,7 @@ function main(argv, env, readInput, { launch = spawnSync, verify = verifiedCli }
   }
   if (command === '--check') {
     verify(env);
-    console.log('CLI 构建匹配，未启动 CLI 或验证登录状态');
+    console.log('CLI 和 hash-worker.cjs 构建匹配，未启动 CLI 或验证登录状态');
     return 0;
   }
   if (!commands.has(command)) throw new Error('命令未开放，使用 --help 查询');

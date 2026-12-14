@@ -3,7 +3,8 @@
 This Skill is adapted from `leader` in:
 
 - Repository: `KKKKhazix/khazix-skills`
-- Upstream commit reviewed: `322346ded8129436b3f64707789a73e732ae24d9`
+- Original baseline: `322346ded8129436b3f64707789a73e732ae24d9`
+- Reviewed through [d7d6b2b](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/leader) for clarification and scope decisions.
 - Original files consulted: `leader/SKILL.md`, `leader/references/anatomy.md`
 - License: MIT
 

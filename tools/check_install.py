@@ -1,5 +1,6 @@
 """只读核对当前仓库、CC Switch 4.0.52 的技能登记和 Codex 软链接。"""
 
+import argparse
 import hashlib
 import sqlite3
 import sys
@@ -76,26 +77,47 @@ def check_skill(db, source):
         yield "~/.agents/skills 同名冲突"
 
 
-def main():
-    sources = sorted(
-        p for p in ROOT.iterdir() if not p.name.startswith(".")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="只读核对仓库、CC Switch 与 Codex 的技能安装。默认检查全库。")
+    parser.add_argument("names", nargs="*", help="只核对指定技能，按目录名列出，可指定多项")
+    parser.add_argument("--installed", action="store_true", help="只检查已登记或有安装痕迹的技能")
+    args = parser.parse_args(argv)
+    if args.installed and args.names:
+        parser.error("--installed 和指定技能名不能同时使用")
+    sources = {
+        p.name: p for p in ROOT.iterdir() if not p.name.startswith(".")
         and not p.is_symlink() and (p / "SKILL.md").is_file()
-    )
+    }
     if not sources:
         sys.exit("仓库根目录下未找到技能")
+    unknown = set(args.names) - sources.keys()
+    if unknown:
+        parser.error("仓库中没有这些技能 " + "、".join(sorted(unknown)))
     failures = 0
     uri = (CC / "cc-switch.db").as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
-        managed = db.execute(
-            "SELECT directory FROM skills WHERE repo_owner=? AND repo_name=? "
-            "AND COALESCE(repo_host, 'github.com')='github.com' AND repo_branch=? AND enabled_codex=1",
-            (OWNER, REPO, BRANCH)
-        )
-        retired = {row[0] for row in managed} - {source.name for source in sources}
+        rows = db.execute(
+            "SELECT directory, repo_owner, repo_name, COALESCE(repo_host, 'github.com'), "
+            "repo_branch FROM skills"
+        ).fetchall()
+        registered = {row[0].casefold() for row in rows if row[0]}
+        managed = {row[0] for row in rows if row[0] and row[1:] == (OWNER, REPO, "github.com", BRANCH)}
+        selected = set(args.names or sources)
+        retired = set() if args.names else managed - sources.keys()
         for name in sorted(retired):
             print(f"{name}  此仓库当前版本已无该目录，请核对旧安装")
         failures += len(retired)
-        for source in sources:
+        skipped = 0
+        for name in sorted(selected):
+            source = sources[name]
+            paths = (CC / "skills" / name, HOME / ".codex/skills" / name, HOME / ".agents/skills" / name)
+            if name.casefold() not in registered and not any(p.exists() or p.is_symlink() for p in paths):
+                if args.installed:
+                    skipped += 1
+                    continue
+                failures += 1
+                print(f"{name}  未安装")
+                continue
             try:
                 issues = list(check_skill(db, source))
             except (OSError, ValueError) as error:
@@ -103,7 +125,8 @@ def main():
             if issues:
                 failures += 1
                 print(f"{source.name}  {'，'.join(issues)}")
-    print(f"已核对 {len(sources) + len(retired)} 项，{failures} 项异常")
+    print(f"已核对 {len(selected) - skipped + len(retired)} 项，{failures} 项异常"
+          + (f"，跳过 {skipped} 项未安装" if skipped else ""))
     return int(bool(failures))
 
 

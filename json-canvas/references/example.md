@@ -6,7 +6,7 @@
 {
   "nodes": [
     {"id":"review","type":"group","x":-40,"y":-60,"width":720,"height":270,"label":"版本核对","color":"5"},
-    {"id":"question","type":"text","x":0,"y":20,"width":230,"height":120,"text":"**需要核对什么？**\n检查译者说明与地名。"},
+    {"id":"question","type":"text","x":0,"y":20,"width":270,"height":120,"text":"**需要核对什么？**\n对照原文中的 \"River Road\" 与译名。"},
     {"id":"passages","type":"file","x":350,"y":0,"width":290,"height":170,"file":"书评/译本比较.md","subpath":"#待查段落"}
   ],
   "edges": [

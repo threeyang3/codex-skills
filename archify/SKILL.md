@@ -21,16 +21,15 @@ export ARCHIFY_UPDATE_CHECK_DISABLED=1
 - 从代码绘图时参阅仓库取证 `references/repository-authoring.md`，核对入口、数据方向、关键分支和来源。区分工作树与已提交版本。多页图用同目录文件名配置 `href`、`drilldowns` 和 `meta.parentHref`，回查导航目标。
 - 仓库分析按 Code Analysis `modules/code-analysis/docs/USAGE.md` 使用 `code-analysis prepare`。用户要求专题页时看 Explainer `references/explainer-authoring.md`，使用 `finalize explainer`，不加浏览器参数。需要离线故事时参考 Story `references/story-authoring.md` 的静态或交互式路径。
 
-## 在不启动外部浏览器的主机交付
+## 静态交付与视觉复核
 
-用单独的输出目录存放候选稿、HTML 与回执。为代码图在 validate、deliver 时附上 `--repo-root`，质量选项与候选稿匹配。每步成功后再进行下一步。
+每次任务用单独目录存放候选稿、HTML 与回执。普通图的 `meta.output` 填相对于工作目录的 HTML 路径。`deliver` 已校验候选稿并检查成品，成功后用 `check` 核对落盘文件与来源回执。
 
 ```sh
-node "$cli" validate "$type" "$candidate" --json
-node "$cli" deliver "$type" "$candidate" "$output" --json
-node "$cli" check "$output" --require-provenance --json
+node "$cli" deliver "$type" "$candidate" "$output" --json &&
+  node "$cli" check "$output" --require-provenance --json
 ```
 
-SVG 使用 `node "$cli" export-svg "$type" "$candidate" "$svg" --theme light --json`，从候选稿生成。不要使用依赖外部浏览器的 HTML 转换工具、普通图 finalize、browser-check、visual-check、自动打开或录屏流程。配套参考中的此类步骤也按本节处理。
+确认两份回执均为 `ok: true`，且 `provenance` 为 `current`。仅在单独诊断候选稿时用 `validate`。SVG 从候选稿直接生成，用 `node "$cli" export-svg "$type" "$candidate" "$svg" --theme light --json`。代码图的 `deliver`、`export-svg` 和 `validate` 加 `--repo-root "$repo"`，质量选项与候选稿匹配。
 
-需要实际视觉验收时通过宿主内置浏览器在后台检查最终 HTML 的布局、标签、交互与跨页链接。分别说明通过的静态检查和实际查看范围。内置浏览器复核不产生原版 browser-check 回执，无法查看时保留该限制。
+不要启动外部浏览器，跳过配套参考中的普通图 `finalize`、`browser-check`、`visual-check`、HTML 转 SVG、自动打开及录屏步骤。需要视觉验收时只用宿主内置浏览器在后台检查最终 HTML 的布局、标签、交互与跨页链接。分别说明静态检查和实际查看范围，无法查看时说明缺口。内置浏览器复核不产生原版 `browser-check` 回执。

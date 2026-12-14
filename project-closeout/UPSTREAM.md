@@ -3,7 +3,8 @@
 This Skill is adapted from `neat-freak` in:
 
 - Repository: `KKKKhazix/khazix-skills`
-- Upstream commit reviewed: `322346ded8129436b3f64707789a73e732ae24d9`
+- Original baseline: `322346ded8129436b3f64707789a73e732ae24d9`
+- Reviewed through [d7d6b2b](https://github.com/KKKKhazix/khazix-skills/tree/d7d6b2b20e6372e9be012d57897b7113d49b4f96/neat-freak) for documentation and handoff guidance.
 - Original files consulted: `neat-freak/SKILL.md` and its documented closeout model
 - License: MIT
 
