@@ -19,10 +19,10 @@ Honor local device and resource limits, or the selected remote host's scheduler 
 
 ### Only on the shared `h100-15` cluster
 
-Use the `hpc-agent` skill if available. When it is absent, follow the cluster's current operating rules and these safeguards.
+Use the `hpc-agent` skill for submission, resource approvals and recovery. Only if the skill is absent, apply current cluster rules and this fallback.
 
 - Run `ssh h100-15 '~/hpc-agent/bin/hpc-agent recovery-check'` for live work unless already checked. Use that CLI for task state and its locked duplicate check, Slurm for all GPU work, and registered tasks for durable stages. Keep smoke and formal training in one allocation when practical.
-- Default to medium priority, low only on explicit non-urgent intent. Require approval for at least 24 GPUs, very large or long allocations, priority increases, interrupting valid jobs, destructive changes, reruns or changes to experimental meaning.
+- Default to medium priority, or low for explicitly non-urgent work. Resume only within the approved resources and budget. Require explicit approval for 24 or more GPUs, very large or long allocations, priority or QOS increases, interrupting valid jobs, destructive changes, starting over or changing the experiment. If limits are unclear, use only explicitly approved resources.
 
 ## Validate and launch
 

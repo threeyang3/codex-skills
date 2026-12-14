@@ -26,16 +26,14 @@
 
 适用于保留 MOBI 原文件、已有逐页定位与已验收按话起点的任务。可用已核验的 MOBI SHA-256 和记录的网盘身份对账（完整路径、文件 ID、大小及远端版本字段）。身份一致时只取旧侧车。若仍需定位原生 NCX 或页图，优先用现有远程阅读或按范围读取；遵守用户的整册下载限制。
 
-- 从已核验的原生页位提取实际物理页和 `mobi-record-N`；用零基物理页填 `start.index`，源 NCX `filepos` 可留作片段。MangaTag 的 Kindle `units()` 可能指向 HTML/spine，普通写入命令未必接受阅读器的图像记录。使用 [侧车生成脚本](../scripts/build_mobi_chapter_sidecars.py) 生成到独立目录，保留原侧车的书目、ID 和来源字段。
-- 脚本参数为 `--native NATIVE.json --reviewed CHAPTERS.json --source-dir OLD --output-dir EMPTY`。两份 JSON 的卷表均为 `volumes`。原生卷提供 `remote_path`、`unchanged_sha256`、`anchors`（`page`、`page_id`、`record_number`、`html_filepos`），按话卷提供 `remote_path`、`source_fingerprint`（`mobi-sha256:<摘要>`）、`verified_entries`（`chapter`、`page`、`title`、`pageId`）。`page` 从 1 起，`chapter` 是卷内按阅读顺序排列的正整数编号。输入需已有匹配 SHA-256 的旧侧车。旧侧车含目录时先核对并显式合并。脚本默认预览，复核后加 `--apply`。
-- 源 MOBI 保持原 SHA-256，核对新版侧车的匹配和章节页位。漫笺的侧车解析器优先使用已有非空内嵌目录，实际打开流程还可能使用书库内已有目录。验收时区分当前跳转来自内嵌、同名侧车或书库记录；用户只要求替换云端文件时，保持书库记录原样。
+仅对 SHA-256 匹配且无章节的旧侧车使用[生成脚本](../scripts/build_mobi_chapter_sidecars.py)。已有章节需另行核对并显式合并。MangaTag 的 Kindle `units()` 可能指向 HTML/spine，阅读器的图像记录应使用核验过的物理页、`mobi-record-N` 和 `filepos`。
 
-## 已核实阅读器页位的 MOBI 侧车
+两份 JSON 按 `volumes` 数组中唯一的 `remote_path` 配对。原生卷提供 `unchanged_sha256` 和 `anchors`（`page`、`page_id`、`record_number`、`html_filepos`）。复核卷提供 `source_fingerprint`（`mobi-sha256:<摘要>`）和 `verified_entries`（`chapter`、`page`、`pageId`、`title`）。`chapter` 是按阅读顺序递增的正整数。`page` 从 1 起，阅读器 ID 末段和 `start.index` 从 0 起。
 
-仅当原始侧车还没有章节时，使用 [build_mobi_chapter_sidecars.py](../scripts/build_mobi_chapter_sidecars.py) 批量生成独立副本。先按下式预览，确认各卷和章节总数后加 `--apply` 写入独立空目录，回读并抽查实际跳转。
+准备独立空目录 `staged`，先预览，复核各卷及章节总数后加 `--apply` 写入副本。
 
 ```sh
 python3 scripts/build_mobi_chapter_sidecars.py --native native.json --reviewed reviewed.json --source-dir original --output-dir staged
 ```
 
-两份 JSON 均按 `volumes` 数组中唯一的 `remote_path` 配对。原生记录提供书的 `unchanged_sha256` 和 `anchors`（`page`、`page_id`、`record_number`、`html_filepos`）。复核记录提供 `source_fingerprint`（`mobi-sha256:` 加上述摘要）和按章排列的 `verified_entries`（`chapter`、`page`、`pageId`、`title`）。页码从 1 起，阅读器 ID 末段从 0 起。若已有章节或摘要不符，先核对版本和合并范围。
+回读核对源 MOBI 的 SHA-256、侧车匹配、书目、ID、来源字段和章节页位，抽查实际跳转。漫笺优先解析非空内嵌目录，实际打开时还可能使用书库记录。确认跳转来自内嵌、同名侧车还是书库记录。用户仅要求替换云端文件时，保持书库记录原样。

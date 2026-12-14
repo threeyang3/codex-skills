@@ -39,11 +39,12 @@ description: Deploy, migrate or verify a private static site on Cloudflare Worke
 
 ## 自动部署仅在需要时配置
 
-推送或触发前检查现有工作流、分支规则、受影响路径与本次提交已有结果，先在本地验证。每个环境保留一个有效部署入口。需要切换部署机制时，先核对原有检查和回滚路径，经授权停用重复部署，保留必要的安全、合并与发布检查。不要直接删除包含其他职责的工作流。
+沿用本机和仓库 CI 规则。推送或触发前先本地验证，核对分支、路径和本次提交的已有结果，避免重复部署。每个环境保留一个有效部署入口。切换前核对回滚路径，按授权停用重复部署，保留安全、合并、发布检查及工作流的其他职责。
 
 - **Cloudflare Workers Builds**。复用指定仓库的连接和受限构建令牌，核对 `branch_includes`、`path_includes`、`root_directory`、`build_command` 和 `deploy_command`。关闭不需要的预览。只有直接提交构建产物时才适用 `dist/**` 与 `wrangler.jsonc` 的路径示例。远端构建还需覆盖源码、依赖锁文件和构建配置。
-- **GitHub Actions**。选择与项目配置兼容的 Wrangler 版本，通过受保护的环境提供 `CLOUDFLARE_ACCOUNT_ID` 和受限的 `CLOUDFLARE_API_TOKEN`。按需使用 `workflow_dispatch` 或限定分支及路径的推送触发。缓存依赖，仅自动取消被新提交取代的验证任务。将部署和发布独立于自动取消的工作流，按站点和环境串行部署，例如 `concurrency: { group: "cloudflare-<site>-<environment>", cancel-in-progress: false }`。
-- 避免相同版本的重复部署。失败先检查日志，修复后或有瞬时故障证据时才按需重试。遇到配额或计费阻塞时停止重试。
+- **GitHub Actions**。使用兼容的 Wrangler 版本，通过受保护的环境提供 `CLOUDFLARE_ACCOUNT_ID` 和受限的 `CLOUDFLARE_API_TOKEN`。用 `workflow_dispatch` 或按分支和路径触发，缓存依赖。只自动取消已被取代的验证任务。
+- 部署和发布独立于可自动取消的验证流程，按站点和环境串行。仅设 `cancel-in-progress: false` 仍可能替换排队中的任务。支持多项排队时可用 `concurrency: { group: "cloudflare-<site>-<environment>", queue: max, cancel-in-progress: false }`。不支持或队列已满时，等前一项完成再触发。
+- 失败先查日志及已部署版本，确认修复或瞬时故障后再重试必要部分。配额或计费受阻时停止重试。
 
 ## 上线验收与迁移
 
